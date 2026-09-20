@@ -1,22 +1,22 @@
-MPICXX = mpicxx
+MPICXX        = mpicxx
 
-FORK_URL = https://github.com/hugoocoto/ppabli-tfm.git
+FORK_URL      = https://github.com/hugoocoto/MMP.git
 MALLEABLE_DIR = build/fork/code/t2
 MALLEABLE_INC = $(MALLEABLE_DIR)/malleable/include
 MALLEABLE_LIB = $(MALLEABLE_DIR)/build/libmalleable.a
 
-TESTS = $(basename $(notdir $(wildcard test/*.c)))
+TESTS         = $(basename $(notdir $(wildcard test/*.c)))
 
 .PHONY: test clean
 
 malpp: src/main.c src/lex.c src/parse.c src/lex.h src/parse.h src/shared.h
-	gcc src/main.c src/lex.c src/parse.c -o malpp -Wall -Wextra -Werror
+	gcc $^ -o $@ -Wall -Wextra -Werror -ggdb
 
 src/lex.c src/lex.h &: src/lex.l
-	flex -o src/lex.c --header-file=src/lex.h src/lex.l
+	flex -o $@ --header-file=src/lex.h $^
 
 src/parse.c src/parse.h &: src/parse.y
-	bison -d -o src/parse.c src/parse.y
+	bison -d -o src/parse.c $^
 
 $(MALLEABLE_LIB):
 	mkdir -p build

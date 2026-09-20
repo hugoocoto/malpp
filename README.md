@@ -11,8 +11,8 @@ malpp is a flex + bison program. Building it needs flex, bison and a C
 compiler:
 
 ```sh
-make        # builds ./malpp
-make test   # also needs MPI; clones and builds libmalleable under build/
+make        # builds malpp
+make test   # runs the tests
 ```
 
 ## Command usage
@@ -56,8 +56,8 @@ mal_init();
 
 const long total = 10;
 long i, limit, sum = 0;
-MalFor f = mal_for(total, i, limit);
-mal_attach_acc(f, sum);
+MalFor f = mal_for(total, &i, &limit);
+mal_attach_acc(f, &sum);
 
 for (; i < limit; i++) {
     sum += i * i;
@@ -151,9 +151,12 @@ which is compiled against libmalleable separately.
 
 # Optimization
 
-Generated code uses a malpp_i-style dispatch loop purely as a structural template; it produces correct output even unoptimized, but at -O0 you pay for a real loop and branches that only exist to be folded away.
+Generated code uses a malpp_i-style dispatch loop purely as a structural
+template; it produces correct output even unoptimized, but at -O0 you pay for a
+real loop and branches that only exist to be folded away.
 
-Build with -O1 or higher (or mark the function/file for GCC's optimize("O2")) to let the compiler eliminate this scaffolding.
+Build with -O1 or higher (or mark the function/file for GCC's optimize("O2")) to
+let the compiler eliminate this scaffolding.
 
 # Collaboration
 

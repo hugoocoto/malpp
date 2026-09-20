@@ -51,8 +51,8 @@ directive
                 emit("std::optional<MalFor> malpp_f;");
                 emit("auto malpp_max = %s;", $4);
                 emit("for (int malpp_i = 0; malpp_i <= 2; malpp_i++)");
-                emit("if (malpp_i == 0) { mal_init(); malpp_f.emplace(mal_for(malpp_max, %s, %s));", $2, $4);
-                if ($5) fprintf(yyout, " mal_attach_acc(*malpp_f, %s);", $5);
+                emit("if (malpp_i == 0) { mal_init(); malpp_f.emplace(mal_for(malpp_max, &%s, &%s));", $2, $4);
+                if ($5) fprintf(yyout, " mal_attach_acc(*malpp_f, &%s);", $5);
                 fprintf(yyout, " }");
                 emit("else if (malpp_i == 2) { mal_finalize(); }");
                 emit("else");
