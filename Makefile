@@ -1,7 +1,7 @@
 MPICXX        = mpicxx
 
 FORK_URL      = https://github.com/hugoocoto/MMP.git
-MALLEABLE_DIR = build/fork/code/t2
+MALLEABLE_DIR ?= build/fork
 MALLEABLE_INC = $(MALLEABLE_DIR)/malleable/include
 MALLEABLE_LIB = $(MALLEABLE_DIR)/build/libmalleable.a
 
@@ -19,10 +19,11 @@ src/parse.c src/parse.h &: src/parse.y
 	bison -d -o src/parse.c $^
 
 $(MALLEABLE_LIB):
-	mkdir -p build
-	rm -rf build/fork
-	git clone --depth 1 $(FORK_URL) build/fork
-	$(MAKE) -C $(MALLEABLE_DIR) build/libmalleable.a
+	@if [ ! -d "$(MALLEABLE_DIR)" ]; then \
+		mkdir -p build; \
+		git clone --depth 1 $(FORK_URL) "$(MALLEABLE_DIR)"; \
+	fi
+	$(MAKE) -C "$(MALLEABLE_DIR)" build/libmalleable.a
 
 test: malpp $(MALLEABLE_LIB)
 	@mkdir -p build
@@ -35,7 +36,7 @@ test: malpp $(MALLEABLE_LIB)
 			|| { echo "FAIL $$name (plain)"; status=1; }; \
 		rm -f build/$$name; \
 		if ./malpp test/$$name.c > build/$$name.gen.cpp \
-			&& $(MPICXX) -std=c++20 -Wall -I$(MALLEABLE_INC) build/$$name.gen.cpp $(MALLEABLE_LIB) -lpthread -ldl -o build/$$name; then \
+			&& $(MPICXX) -std=c++20 -Wall -Wextra -Werror -I$(MALLEABLE_INC) build/$$name.gen.cpp $(MALLEABLE_LIB) -lpthread -ldl -rdynamic -o build/$$name; then \
 			mpirun -n 1 build/$$name > build/$$name.out 2>&1 \
 				&& diff -u test/$$name.expected build/$$name.out \
 				&& echo "PASS $$name (malleable, 1 proc)" \
